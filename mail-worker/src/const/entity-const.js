@@ -151,6 +151,12 @@ export const settingConst = {
 	}
 }
 
+// 自助註冊上限（24 小時內），避免腳本大量註冊；使用註冊碼時不受限
+export const regLimitConst = {
+	PER_IP: 3,
+	TOTAL: 20
+}
+
 export const verifyRecordType = {
 	REG: 0,
 	ADD: 1,

@@ -3,7 +3,7 @@ import accountService from './account-service';
 import orm from '../entity/orm';
 import user from '../entity/user';
 import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
-import { emailConst, isDel, roleConst, settingConst, userConst } from '../const/entity-const';
+import { emailConst, isDel, regLimitConst, roleConst, settingConst, userConst } from '../const/entity-const';
 import kvConst from '../const/kv-const';
 import KvConst from '../const/kv-const';
 import cryptoUtils from '../utils/crypto-utils';
@@ -78,6 +78,29 @@ const userService = {
 	async insert(c, params) {
 		const { userId } = await orm(c).insert(user).values({ ...params }).returning().get();
 		return userId;
+	},
+
+	// 自助註冊專用：次數檢查與寫入在同一句 SQL 完成，同時送出大量請求也無法超過上限
+	async insertWithRegLimit(c, params) {
+
+		const { email, password, salt, type, status } = params;
+		const ip = reqUtils.getIp(c);
+		const ipv6Prefix = reqUtils.getIpv6Prefix(ip);
+		const sameIp = ipv6Prefix ? sql`create_ip LIKE ${ipv6Prefix + '%'}` : sql`create_ip = ${ip}`;
+
+		const row = await orm(c).get(sql`
+			INSERT INTO user (email, password, salt, type, status, create_ip)
+			SELECT ${email}, ${password}, ${salt}, ${type}, ${status}, ${ip}
+			WHERE (SELECT COUNT(*) FROM user WHERE create_time > datetime('now', '-1 day') AND ${sameIp}) < ${regLimitConst.PER_IP}
+				AND (SELECT COUNT(*) FROM user WHERE create_time > datetime('now', '-1 day')) < ${regLimitConst.TOTAL}
+			RETURNING user_id AS userId`);
+
+		if (!row) {
+			console.warn('註冊次數達上限:', JSON.stringify(reqUtils.getSource(c)));
+			throw new BizError(t('regTooMany'), 429);
+		}
+
+		return row.userId;
 	},
 
 	selectByEmailIncludeDel(c, email) {

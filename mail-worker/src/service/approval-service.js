@@ -3,6 +3,7 @@ import email from '../entity/email';
 import accountService from './account-service';
 import { emailConst, isDel } from '../const/entity-const';
 import { toUtc } from '../utils/date-uitil';
+import reqUtils from '../utils/req-utils';
 
 function escapeHtml(str) {
 	return String(str)
@@ -32,15 +33,24 @@ const approvalService = {
 			const origin = c.req?.url ? new URL(c.req.url).origin : '';
 			const safeEmail = escapeHtml(regEmail);
 
+			const source = reqUtils.getSource(c);
+			const sourceRows = [
+				['來源 IP', source.ip],
+				['地區', source.location],
+				['網路', source.network],
+				['User-Agent', source.userAgent]
+			].filter(([, value]) => value);
+
 			const subject = `[註冊審核] ${regEmail} 申請建立信箱`;
 
-			const text = `有新使用者申請註冊，需要你批准：\n\n信箱：${regEmail}\n申請時間：${time} (UTC+8)\n\n請到「使用者管理」篩選「待審核」進行批准或拒絕。${origin ? '\n' + origin + '/all-users' : ''}`;
+			const text = `有新使用者申請註冊，需要你批准：\n\n信箱：${regEmail}\n申請時間：${time} (UTC+8)\n${sourceRows.map(([label, value]) => `${label}：${value}\n`).join('')}\n請到「使用者管理」篩選「待審核」進行批准或拒絕。${origin ? '\n' + origin + '/all-users' : ''}`;
 
 			const content = `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; color: #1f2328; line-height: 1.6;">
 <p>有新使用者申請註冊，需要你批准：</p>
 <table style="border-collapse: collapse; margin: 12px 0;">
 <tr><td style="padding: 4px 16px 4px 0; color: #656d76;">信箱</td><td style="padding: 4px 0;"><b>${safeEmail}</b></td></tr>
 <tr><td style="padding: 4px 16px 4px 0; color: #656d76;">申請時間</td><td style="padding: 4px 0;">${time} (UTC+8)</td></tr>
+${sourceRows.map(([label, value]) => `<tr><td style="padding: 4px 16px 4px 0; color: #656d76;">${label}</td><td style="padding: 4px 0;">${escapeHtml(value)}</td></tr>`).join('\n')}
 </table>
 <p>請到「使用者管理」篩選「待審核」進行批准或拒絕。</p>
 ${origin ? `<p><a href="${origin}/all-users" style="color: #0969da;">前往使用者管理</a></p>` : ''}

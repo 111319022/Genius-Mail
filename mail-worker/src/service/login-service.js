@@ -130,10 +130,16 @@ const loginService = {
 		const { salt, hash } = await saltHashUtils.hashPassword(password);
 
 		// 开启注册审核时新用户为待审核状态，管理员账号除外
-		const pending = regApprove !== settingConst.regApprove.CLOSE && email.toLowerCase() !== c.env.admin?.toLowerCase();
+		const isAdmin = email.toLowerCase() === c.env.admin?.toLowerCase();
+		const pending = regApprove !== settingConst.regApprove.CLOSE && !isAdmin;
 		const status = pending ? userConst.status.PENDING : userConst.status.NORMAL;
 
-		const userId = await userService.insert(c, { email, regKeyId,password: hash, salt, type: type || defType, status });
+		const userParams = { email, regKeyId, password: hash, salt, type: type || defType, status };
+
+		// 註冊碼本身已有次數限制，管理員帳號只會建立一次，兩者不受自助註冊上限約束
+		const userId = type || isAdmin
+			? await userService.insert(c, userParams)
+			: await userService.insertWithRegLimit(c, userParams);
 
 		await accountService.insert(c, { userId: userId, email, name: emailUtils.getName(email) });
 
