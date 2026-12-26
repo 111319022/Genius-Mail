@@ -93,6 +93,7 @@ const userService = {
 			SELECT ${email}, ${password}, ${salt}, ${type}, ${status}, ${ip}
 			WHERE (SELECT COUNT(*) FROM user WHERE create_time > datetime('now', '-1 day') AND ${sameIp}) < ${regLimitConst.PER_IP}
 				AND (SELECT COUNT(*) FROM user WHERE create_time > datetime('now', '-1 day')) < ${regLimitConst.TOTAL}
+				AND (SELECT COUNT(*) FROM user WHERE status = ${userConst.status.PENDING} AND is_del = ${isDel.NORMAL}) < ${regLimitConst.PENDING}
 			RETURNING user_id AS userId`);
 
 		if (!row) {

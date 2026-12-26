@@ -151,10 +151,13 @@ export const settingConst = {
 	}
 }
 
-// 自助註冊上限（24 小時內），避免腳本大量註冊；使用註冊碼時不受限
+// 自助註冊上限，避免腳本大量註冊；使用註冊碼時不受限
 export const regLimitConst = {
+	// 24 小時內
 	PER_IP: 3,
-	TOTAL: 20
+	TOTAL: 20,
+	// 同時存在的待審核帳號，達到後暫停自助註冊，直到管理員處理
+	PENDING: 30
 }
 
 export const verifyRecordType = {

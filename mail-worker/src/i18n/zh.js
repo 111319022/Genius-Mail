@@ -2,7 +2,7 @@ const zh = {
 	IncorrectPwd: '密碼輸入錯誤',
 	addAccountDisabled: '新增信箱功能已關閉',
 	regDisabled: '註冊功能已關閉',
-	regTooMany: '註冊次數過多，請明天再試',
+	regTooMany: '註冊申請過多，請稍後再試',
 	emptyEmail: '信箱不能為空',
 	emptyAccountId: 'accountId不能為空',
 	notEmail: '非法信箱',

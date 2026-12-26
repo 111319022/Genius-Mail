@@ -2,7 +2,7 @@ const en = {
 	IncorrectPwd: 'Incorrect password',
 	addAccountDisabled: 'Add Email Address feature is disabled',
 	regDisabled: 'Sign up is disabled',
-	regTooMany: 'Too many sign-ups, please try again tomorrow',
+	regTooMany: 'Too many sign-ups, please try again later',
 	emptyEmail: 'Email cannot be empty',
 	emptyAccountId: 'accountId cannot be empty',
 	notEmail: 'Invalid email',

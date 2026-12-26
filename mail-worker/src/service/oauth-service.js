@@ -16,6 +16,13 @@ const oauthService = {
 
 		const oauthRow = await this.getById(c, oauthUserId);
 
+		// 綁定會略過「關閉註冊」，所以必須先有第三方登入紀錄，且該登入方式仍為開啟
+		if (!oauthRow) {
+			throw new BizError(t('oauthDisabled'));
+		}
+
+		this.assertEnabled(await settingService.query(c), `${oauthRow.platform}Switch`);
+
 		let userRow = await userService.selectByIdIncludeDel(c, oauthRow.userId);
 
 		if (userRow) {
